@@ -1,0 +1,30 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <application>
+
+    <service
+      android:name=".PausePayAccessibilityService"
+      android:exported="true"
+      android:label="@string/accessibility_service_label"
+      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+      <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.accessibilityservice"
+        android:resource="@xml/pausepay_accessibility_service" />
+    </service>
+
+    <activity
+      android:name=".BlockOverlayActivity"
+      android:exported="false"
+      android:excludeFromRecents="true"
+      android:launchMode="singleTask"
+      android:taskAffinity=""
+      android:theme="@style/Theme.PausePay.Overlay"
+      android:showWhenLocked="true"
+      android:turnScreenOn="true" />
+
+  </application>
+
+</manifest>

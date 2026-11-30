@@ -15,6 +15,7 @@ import {
   getCredits,
   getUsageStats,
   isAccessibilityEnabled,
+  isBlockingActive,
   isBlockingEnabled,
   listLaunchableApps,
   openAccessibilitySettings,
@@ -27,13 +28,20 @@ import {
   unlockUntil,
 } from "../api";
 import type { AppInfo, UsageStats } from "../api";
+import ScheduleEditor from "../components/ScheduleEditor";
+import WeeklyStats from "../components/WeeklyStats";
 import { CREDITS_PER_BLOCKED_MINUTE, UNLOCK_COST_CREDITS, UNLOCK_MINUTES } from "../lib/credits";
 import { formatClock, formatDurationMs } from "../lib/format";
+import { useTheme, type Palette } from "../theme";
 import AppPickerScreen from "./AppPickerScreen";
 
 export default function HomeScreen() {
+  const { mode, colors, toggle } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   const [credits, setCredits] = useState(0);
   const [blocking, setBlocking] = useState(false);
+  const [blockingActive, setBlockingActive] = useState(false);
   const [accessEnabled, setAccessEnabled] = useState(true);
   const [blocked, setBlocked] = useState<string[]>([]);
   const [appsByPackage, setAppsByPackage] = useState<Map<string, AppInfo>>(new Map());
@@ -42,9 +50,10 @@ export default function HomeScreen() {
   const [pickerVisible, setPickerVisible] = useState(false);
 
   const refresh = useCallback(async () => {
-    const [c, b, enabled, blockedList, stats, apps] = await Promise.all([
+    const [c, b, active, enabled, blockedList, stats, apps] = await Promise.all([
       getCredits(),
       isBlockingEnabled(),
+      isBlockingActive(),
       isAccessibilityEnabled(),
       getBlockedPackages(),
       getUsageStats(),
@@ -52,6 +61,7 @@ export default function HomeScreen() {
     ]);
     setCredits(c);
     setBlocking(b);
+    setBlockingActive(active);
     setAccessEnabled(enabled);
     setBlocked(blockedList);
     setUsage(stats);
@@ -68,12 +78,13 @@ export default function HomeScreen() {
       refresh().catch(() => undefined);
     }, 15000);
     const earnInterval = setInterval(() => {
-      Promise.all([isBlockingEnabled(), isAccessibilityEnabled()])
-        .then(([b, enabled]) => {
-          if (b && enabled) {
+      isBlockingActive()
+        .then((active) => {
+          if (!active) return undefined;
+          return isAccessibilityEnabled().then((enabled) => {
+            if (!enabled) return undefined;
             return addCredits(CREDITS_PER_BLOCKED_MINUTE).then((c) => setCredits(c));
-          }
-          return undefined;
+          });
         })
         .catch(() => undefined);
     }, 60000);
@@ -102,6 +113,7 @@ export default function HomeScreen() {
     setBlocking(value);
     try {
       await setBlockingEnabled(value);
+      await refresh();
     } catch {
       setBlocking(!value);
     }
@@ -160,13 +172,19 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>PausePay</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>PausePay</Text>
+        <Pressable style={styles.themeButton} onPress={toggle}>
+          <Text style={styles.themeButtonText}>{mode === "dark" ? "☀️" : "🌙"}</Text>
+        </Pressable>
+      </View>
 
       <View style={styles.creditsCard}>
         <Text style={styles.creditsValue}>{credits}</Text>
         <Text style={styles.creditsLabel}>crédits fictifs</Text>
         <Text style={styles.creditsHint}>
           +{CREDITS_PER_BLOCKED_MINUTE} crédit / min de blocage actif
+          {blockingActive ? " · blocage actif" : ""}
         </Text>
         <Pressable onPress={handleResetCredits}>
           <Text style={styles.resetLink}>réinitialiser</Text>
@@ -189,10 +207,13 @@ export default function HomeScreen() {
         <Switch
           value={blocking}
           onValueChange={handleToggleBlocking}
-          trackColor={{ false: "#444", true: "#6C5CE7" }}
-          thumbColor="#FFF"
+          trackColor={{ false: colors.border, true: colors.accent }}
+          thumbColor={colors.text}
         />
       </View>
+
+      <ScheduleEditor onSaved={() => refresh().catch(() => undefined)} />
+      <WeeklyStats appsByPackage={appsByPackage} />
 
       <Text style={styles.sectionTitle}>
         Applications bloquées ({blockedApps.length})
@@ -256,75 +277,92 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#121212", padding: 16 },
-  title: { color: "#FFF", fontSize: 26, fontWeight: "800", marginBottom: 12 },
-  creditsCard: {
-    backgroundColor: "#1E1E1E",
-    borderRadius: 16,
-    padding: 16,
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  creditsValue: { color: "#FFD166", fontSize: 40, fontWeight: "800" },
-  creditsLabel: { color: "#B0B0B0", fontSize: 14 },
-  creditsHint: { color: "#777", fontSize: 12, marginTop: 4 },
-  resetLink: { color: "#6C5CE7", fontSize: 12, marginTop: 8 },
-  warning: {
-    backgroundColor: "#4A2C2A",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-  },
-  warningText: { color: "#FFB4A2", fontSize: 14, textAlign: "center" },
-  switchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#1E1E1E",
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginBottom: 16,
-  },
-  switchLabel: { color: "#FFF", fontSize: 16, fontWeight: "600" },
-  sectionTitle: { color: "#FFF", fontSize: 16, fontWeight: "700", marginBottom: 8 },
-  empty: { color: "#888", textAlign: "center", marginTop: 24 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#1A1A1A",
-    borderRadius: 12,
-    padding: 10,
-    marginBottom: 8,
-  },
-  icon: { width: 40, height: 40, borderRadius: 10 },
-  iconFallback: {
-    backgroundColor: "#6C5CE7",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconLetter: { color: "#FFF", fontWeight: "700" },
-  rowText: { flex: 1, marginLeft: 12 },
-  label: { color: "#FFF", fontSize: 15, fontWeight: "600" },
-  sub: { color: "#888", fontSize: 12, marginTop: 2 },
-  payButton: {
-    backgroundColor: "#FFD166",
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    minHeight: 40,
-    justifyContent: "center",
-  },
-  payButtonDisabled: { backgroundColor: "#2D2D2D" },
-  payButtonText: { color: "#121212", fontWeight: "700", fontSize: 12 },
-  manageButton: {
-    backgroundColor: "#6C5CE7",
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center",
-    marginTop: 8,
-    minHeight: 54,
-  },
-  manageButtonText: { color: "#FFF", fontWeight: "700", fontSize: 16 },
-});
+function makeStyles(c: Palette) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: c.bg, padding: 16 },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 12,
+    },
+    title: { color: c.text, fontSize: 26, fontWeight: "800" },
+    themeButton: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: c.card,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    themeButtonText: { fontSize: 20 },
+    creditsCard: {
+      backgroundColor: c.card,
+      borderRadius: 16,
+      padding: 16,
+      alignItems: "center",
+      marginBottom: 12,
+    },
+    creditsValue: { color: c.gold, fontSize: 40, fontWeight: "800" },
+    creditsLabel: { color: c.sub, fontSize: 14 },
+    creditsHint: { color: c.faint, fontSize: 12, marginTop: 4 },
+    resetLink: { color: c.accent, fontSize: 12, marginTop: 8 },
+    warning: {
+      backgroundColor: c.warningBg,
+      borderRadius: 12,
+      padding: 12,
+      marginBottom: 12,
+    },
+    warningText: { color: c.warningText, fontSize: 14, textAlign: "center" },
+    switchRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      backgroundColor: c.card,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      marginBottom: 12,
+    },
+    switchLabel: { color: c.text, fontSize: 16, fontWeight: "600" },
+    sectionTitle: { color: c.text, fontSize: 16, fontWeight: "700", marginBottom: 8 },
+    empty: { color: c.faint, textAlign: "center", marginTop: 24 },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: c.row,
+      borderRadius: 12,
+      padding: 10,
+      marginBottom: 8,
+    },
+    icon: { width: 40, height: 40, borderRadius: 10 },
+    iconFallback: {
+      backgroundColor: c.accent,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    iconLetter: { color: c.accentText, fontWeight: "700" },
+    rowText: { flex: 1, marginLeft: 12 },
+    label: { color: c.text, fontSize: 15, fontWeight: "600" },
+    sub: { color: c.faint, fontSize: 12, marginTop: 2 },
+    payButton: {
+      backgroundColor: c.gold,
+      borderRadius: 10,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+      minHeight: 40,
+      justifyContent: "center",
+    },
+    payButtonDisabled: { backgroundColor: c.secondaryBtn },
+    payButtonText: { color: c.goldText, fontWeight: "700", fontSize: 12 },
+    manageButton: {
+      backgroundColor: c.accent,
+      borderRadius: 12,
+      paddingVertical: 14,
+      alignItems: "center",
+      marginTop: 8,
+      minHeight: 54,
+    },
+    manageButtonText: { color: c.accentText, fontWeight: "700", fontSize: 16 },
+  });
+}

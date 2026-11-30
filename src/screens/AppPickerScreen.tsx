@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { filterApps, listLaunchableApps, sortApps } from "../api";
 import type { AppInfo } from "../api";
+import { useTheme, type Palette } from "../theme";
 
 interface AppPickerScreenProps {
   initialSelected: string[];
@@ -25,6 +26,9 @@ export default function AppPickerScreen({
   onSaved,
   onCancel,
 }: AppPickerScreenProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   const [apps, setApps] = useState<AppInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +70,7 @@ export default function AppPickerScreen({
       <TextInput
         style={styles.search}
         placeholder="Rechercher une application…"
-        placeholderTextColor="#777"
+        placeholderTextColor={colors.faint}
         value={query}
         onChangeText={setQuery}
         autoCapitalize="none"
@@ -76,7 +80,7 @@ export default function AppPickerScreen({
         {selected.size} sélectionnée(s) · {visibleApps.length} affichée(s)
       </Text>
       {loading ? (
-        <ActivityIndicator style={styles.loading} color="#6C5CE7" />
+        <ActivityIndicator style={styles.loading} color={colors.accent} />
       ) : error ? (
         <Text style={styles.error}>{error}</Text>
       ) : (
@@ -136,62 +140,64 @@ export default function AppPickerScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#121212", padding: 16 },
-  title: { color: "#FFF", fontSize: 20, fontWeight: "700", marginBottom: 12 },
-  search: {
-    backgroundColor: "#1E1E1E",
-    color: "#FFF",
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontSize: 16,
-  },
-  counter: { color: "#999", fontSize: 12, marginVertical: 8 },
-  loading: { marginTop: 32 },
-  error: { color: "#FF6B6B", marginTop: 16 },
-  empty: { color: "#999", textAlign: "center", marginTop: 32 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 10,
-    borderRadius: 12,
-    marginBottom: 6,
-    backgroundColor: "#1A1A1A",
-  },
-  rowSelected: { backgroundColor: "#262047" },
-  icon: { width: 40, height: 40, borderRadius: 10 },
-  iconFallback: {
-    backgroundColor: "#6C5CE7",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconLetter: { color: "#FFF", fontWeight: "700" },
-  rowText: { flex: 1, marginLeft: 12 },
-  label: { color: "#FFF", fontSize: 15, fontWeight: "600" },
-  packageName: { color: "#888", fontSize: 12 },
-  check: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: 2,
-    borderColor: "#555",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkOn: { backgroundColor: "#6C5CE7", borderColor: "#6C5CE7" },
-  checkMark: { color: "#FFF", fontWeight: "700" },
-  footer: { flexDirection: "row", gap: 12, marginTop: 12 },
-  button: {
-    flex: 1,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 54,
-  },
-  buttonPrimary: { backgroundColor: "#6C5CE7" },
-  buttonPrimaryText: { color: "#FFF", fontWeight: "700", fontSize: 16 },
-  buttonSecondary: { backgroundColor: "#2D2D2D" },
-  buttonSecondaryText: { color: "#FFF", fontWeight: "600", fontSize: 16 },
-});
+function makeStyles(c: Palette) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: c.bg, padding: 16 },
+    title: { color: c.text, fontSize: 20, fontWeight: "700", marginBottom: 12 },
+    search: {
+      backgroundColor: c.inputBg,
+      color: c.text,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      fontSize: 16,
+    },
+    counter: { color: c.faint, fontSize: 12, marginVertical: 8 },
+    loading: { marginTop: 32 },
+    error: { color: c.error, marginTop: 16 },
+    empty: { color: c.faint, textAlign: "center", marginTop: 32 },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      padding: 10,
+      borderRadius: 12,
+      marginBottom: 6,
+      backgroundColor: c.row,
+    },
+    rowSelected: { backgroundColor: c.rowSelected },
+    icon: { width: 40, height: 40, borderRadius: 10 },
+    iconFallback: {
+      backgroundColor: c.accent,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    iconLetter: { color: c.accentText, fontWeight: "700" },
+    rowText: { flex: 1, marginLeft: 12 },
+    label: { color: c.text, fontSize: 15, fontWeight: "600" },
+    packageName: { color: c.faint, fontSize: 12 },
+    check: {
+      width: 26,
+      height: 26,
+      borderRadius: 13,
+      borderWidth: 2,
+      borderColor: c.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    checkOn: { backgroundColor: c.accent, borderColor: c.accent },
+    checkMark: { color: c.accentText, fontWeight: "700" },
+    footer: { flexDirection: "row", gap: 12, marginTop: 12 },
+    button: {
+      flex: 1,
+      borderRadius: 12,
+      paddingVertical: 14,
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: 54,
+    },
+    buttonPrimary: { backgroundColor: c.accent },
+    buttonPrimaryText: { color: c.accentText, fontWeight: "700", fontSize: 16 },
+    buttonSecondary: { backgroundColor: c.secondaryBtn },
+    buttonSecondaryText: { color: c.text, fontWeight: "600", fontSize: 16 },
+  });
+}

@@ -59,8 +59,23 @@ npm run build:android  # build APK via EAS
 - Crédits fictifs persistés côté natif (ils continuent de tourner même si
   l'app JS est fermée), déblocage temporaire « 10 crédits = 5 min » disponible
   directement depuis l'écran de blocage.
+- **Planning horaire de blocage** : jours de la semaine + plage horaire
+  (22:00 → 07:00 par défaut, plages de nuit gérées) ; le blocage s'active
+  automatiquement dans la plage, indépendamment du bouton « Mode blocage ».
+- **Statistiques hebdomadaires** : temps d'usage des 7 derniers jours (barres)
+  et top 3 des applications les plus utilisées, suivis côté natif.
+- **Thème clair / sombre** avec bascule dans l'en-tête, persisté localement.
 - Temps d'usage du jour par application, affiché dans la liste.
-- Tests unitaires (crédits, recherche, formatage), `tsc --noEmit` et eslint.
+- Tests unitaires (crédits, recherche, planning, formatage), `tsc --noEmit` et eslint.
+
+## CI (GitHub Actions)
+
+`.github/workflows/ci.yml` exécute à chaque push/PR : `eslint`, `tsc --noEmit`,
+`jest`, puis un **build APK via EAS** (`eas build --platform android --profile
+production`). Le build EAS ne se lance que si le secret **`EXPO_TOKEN`** est
+configuré dans les réglages du dépôt (Settings → Secrets and variables →
+Actions) : crée un token « Access Token » sur ton compte Expo
+(expo.dev → Access Tokens) et ajoute-le comme secret `EXPO_TOKEN`.
 
 ## Note sur les permissions
 

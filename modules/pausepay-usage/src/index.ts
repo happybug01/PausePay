@@ -2,7 +2,9 @@ import { EventEmitter, requireNativeModule } from "expo-modules-core";
 import type {
   AppInfo,
   PausePayUsageEvents,
+  ScheduleInfo,
   UsageStats,
+  WeeklyDayUsage,
 } from "./PausePayUsage.types";
 
 type NativeApi = {
@@ -12,7 +14,16 @@ type NativeApi = {
   getBlockedPackages(): Promise<string[]>;
   setBlockedPackages(packages: string[]): Promise<void>;
   isBlockingEnabled(): Promise<boolean>;
+  isBlockingActive(): Promise<boolean>;
   setBlockingEnabled(enabled: boolean): Promise<void>;
+  getSchedule(): Promise<ScheduleInfo>;
+  setSchedule(
+    enabled: boolean,
+    days: number[],
+    startMinutes: number,
+    endMinutes: number,
+  ): Promise<void>;
+  getWeeklyUsage(): Promise<WeeklyDayUsage[]>;
   getCredits(): Promise<number>;
   addCredits(amount: number): Promise<number>;
   spendCredits(amount: number): Promise<boolean>;
@@ -53,8 +64,29 @@ export function isBlockingEnabled(): Promise<boolean> {
   return native.isBlockingEnabled();
 }
 
+export function isBlockingActive(): Promise<boolean> {
+  return native.isBlockingActive();
+}
+
 export function setBlockingEnabled(enabled: boolean): Promise<void> {
   return native.setBlockingEnabled(enabled);
+}
+
+export function getSchedule(): Promise<ScheduleInfo> {
+  return native.getSchedule();
+}
+
+export function setSchedule(
+  enabled: boolean,
+  days: number[],
+  startMinutes: number,
+  endMinutes: number,
+): Promise<void> {
+  return native.setSchedule(enabled, days, startMinutes, endMinutes);
+}
+
+export function getWeeklyUsage(): Promise<WeeklyDayUsage[]> {
+  return native.getWeeklyUsage();
 }
 
 export function getCredits(): Promise<number> {

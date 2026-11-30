@@ -3,8 +3,10 @@ import { SafeAreaView, StatusBar, StyleSheet } from "react-native";
 import HomeScreen from "./src/screens/HomeScreen";
 import OnboardingScreen from "./src/screens/OnboardingScreen";
 import { isOnboarded, setOnboarded } from "./src/store";
+import { ThemeProvider, useTheme } from "./src/theme";
 
-export default function App() {
+function Root() {
+  const { mode, colors } = useTheme();
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboardedState] = useState(false);
 
@@ -28,8 +30,8 @@ export default function App() {
   if (!ready) return null;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" />
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.bg }]}>
+      <StatusBar barStyle={mode === "dark" ? "light-content" : "dark-content"} />
       {onboarded ? (
         <HomeScreen />
       ) : (
@@ -39,9 +41,16 @@ export default function App() {
   );
 }
 
+export default function App() {
+  return (
+    <ThemeProvider>
+      <Root />
+    </ThemeProvider>
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#121212",
   },
 });

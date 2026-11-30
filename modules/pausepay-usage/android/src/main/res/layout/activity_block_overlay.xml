@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:orientation="vertical"
+  android:gravity="center"
+  android:padding="32dp"
+  android:background="#121212">
+
+  <View
+    android:layout_width="72dp"
+    android:layout_height="72dp"
+    android:layout_marginBottom="24dp"
+    android:background="#6C5CE7" />
+
+  <TextView
+    android:id="@+id/blockTitle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center"
+    android:textColor="#FFFFFF"
+    android:textSize="24sp"
+    android:textStyle="bold" />
+
+  <TextView
+    android:id="@+id/blockMessage"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:gravity="center"
+    android:textColor="#B0B0B0"
+    android:textSize="16sp" />
+
+  <TextView
+    android:id="@+id/blockCredits"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="20dp"
+    android:gravity="center"
+    android:textColor="#FFD166"
+    android:textSize="14sp" />
+
+  <Button
+    android:id="@+id/blockPayButton"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="28dp"
+    android:minHeight="54dp"
+    android:text="@string/block_pay_button"
+    android:textColor="#121212"
+    android:backgroundTint="#FFD166" />
+
+  <Button
+    android:id="@+id/blockCloseButton"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:minHeight="54dp"
+    android:text="@string/block_close_button"
+    android:textColor="#FFFFFF"
+    android:backgroundTint="#2D2D2D" />
+
+</LinearLayout>

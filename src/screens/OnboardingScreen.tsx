@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import {
   isAccessibilityEnabled,
@@ -6,6 +6,7 @@ import {
   setBlockedPackages,
   setBlockingEnabled,
 } from "../api";
+import { useTheme, type Palette } from "../theme";
 import AppPickerScreen from "./AppPickerScreen";
 
 interface OnboardingScreenProps {
@@ -13,6 +14,9 @@ interface OnboardingScreenProps {
 }
 
 export default function OnboardingScreen({ onDone }: OnboardingScreenProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   const [step, setStep] = useState<"permission" | "picker">("permission");
   const [accessEnabled, setAccessEnabled] = useState(false);
 
@@ -91,7 +95,7 @@ export default function OnboardingScreen({ onDone }: OnboardingScreenProps) {
           style={[styles.button, styles.buttonSecondary]}
           onPress={() => setStep("picker")}
         >
-          <Text style={styles.buttonText}>Choisir les applications →</Text>
+          <Text style={[styles.buttonText, { color: colors.text }]}>Choisir les applications →</Text>
         </Pressable>
       ) : (
         <Text style={styles.hint}>
@@ -103,19 +107,26 @@ export default function OnboardingScreen({ onDone }: OnboardingScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#121212", padding: 24, justifyContent: "center" },
-  title: { color: "#FFF", fontSize: 26, fontWeight: "800", marginBottom: 16 },
-  text: { color: "#B0B0B0", fontSize: 15, lineHeight: 22, marginBottom: 12 },
-  button: {
-    backgroundColor: "#6C5CE7",
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center",
-    marginTop: 20,
-    minHeight: 54,
-  },
-  buttonSecondary: { backgroundColor: "#2D2D2D" },
-  buttonText: { color: "#FFF", fontWeight: "700", fontSize: 16 },
-  hint: { color: "#777", fontSize: 13, marginTop: 14, textAlign: "center" },
-});
+function makeStyles(c: Palette) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: c.bg,
+      padding: 24,
+      justifyContent: "center",
+    },
+    title: { color: c.text, fontSize: 26, fontWeight: "800", marginBottom: 16 },
+    text: { color: c.sub, fontSize: 15, lineHeight: 22, marginBottom: 12 },
+    button: {
+      backgroundColor: c.accent,
+      borderRadius: 12,
+      paddingVertical: 14,
+      alignItems: "center",
+      marginTop: 20,
+      minHeight: 54,
+    },
+    buttonSecondary: { backgroundColor: c.secondaryBtn },
+    buttonText: { color: c.accentText, fontWeight: "700", fontSize: 16 },
+    hint: { color: c.faint, fontSize: 13, marginTop: 14, textAlign: "center" },
+  });
+}
