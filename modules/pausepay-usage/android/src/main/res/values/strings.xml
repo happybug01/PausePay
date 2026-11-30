@@ -1,0 +1,10 @@
+<resources>
+  <string name="accessibility_service_label">PausePay — blocage d\'applications</string>
+  <string name="accessibility_service_description">PausePay surveille l\'application au premier plan et bloque celles que vous avez sélectionnées. Aucune donnée n\'est envoyée sur Internet.</string>
+  <string name="block_title">%1$s est bloquée</string>
+  <string name="block_message">PausePay met cette application en pause. Revenez quand vous serez prêt.</string>
+  <string name="block_credits">Crédits fictifs restants : %1$d</string>
+  <string name="block_pay_button">Payer 10 crédits pour 5 min</string>
+  <string name="block_pay_disabled">Crédits insuffisants</string>
+  <string name="block_close_button">J\'ai compris</string>
+</resources>

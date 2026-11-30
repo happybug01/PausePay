@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "PausePay",
+    "slug": "pausepay",
+    "version": "1.1.0",
+    "scheme": "pausepay",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#121212"
+    },
+    "android": {
+      "package": "com.app.pausepay",
+      "versionCode": 4,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#121212"
+      },
+      "permissions": [
+        "android.permission.QUERY_ALL_PACKAGES"
+      ]
+    }
+  }
+}
