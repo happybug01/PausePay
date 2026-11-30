@@ -1,0 +1,12 @@
+{
+  "name": "pausepay-usage",
+  "version": "1.0.0",
+  "description": "Module natif PausePay : service d'accessibilite (blocage d'applications), credits fictifs et statistiques d'usage",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "license": "MIT",
+  "peerDependencies": {
+    "expo": "*",
+    "react-native": "*"
+  }
+}
